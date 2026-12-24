@@ -8,9 +8,7 @@
 [![GitHub issues](https://img.shields.io/github/issues/nfqde/nfq-colors.svg)](https://www.npmjs.com/package/%40nfq%2Fcolors)
 ![GitHub contributors](https://img.shields.io/github/contributors/nfqde/nfq-colors.svg)
 [![GitHub license](https://img.shields.io/badge/license-MIT-blue.svg)](https://opensource.org/license/mit/)
-[![EsLint](https://github.com/nfqde/nfq-colors/actions/workflows/eslint.yml/badge.svg)](https://github.com/nfqde/nfq-colors/actions/workflows/eslint.yml)
-[![Horusec](https://github.com/nfqde/nfq-colors/actions/workflows/horusec.yml/badge.svg)](https://github.com/nfqde/nfq-colors/actions/workflows/horusec.yml)
-[![Cypress](https://github.com/nfqde/nfq-colors/actions/workflows/cypress.yml/badge.svg)](https://github.com/nfqde/nfq-colors/actions/workflows/cypress.yml)
+[![CI](https://github.com/nfqde/nfq-colors/actions/workflows/ci.yml/badge.svg)](https://github.com/nfqde/nfq-colors/actions/workflows/ci.yml)
 
 ---
 > [!WARNING]
@@ -34,6 +32,7 @@
     - [Using Theme Colors in Components](#using-theme-colors-in-components)
     - [The Color component](#the-color-component)
     - [Forcing a Theme](#forcing-a-theme)
+    - [Cypress assertions](#cypress-assertions)
   - [Props/Params](#propsparams)
     - [Color Component](#color-component)
     - [lighten](#lighten)
@@ -136,10 +135,10 @@ const BaseColors = {
 
 const DerivedColors = {
     light: {
-        primaryLight: lighten(BaseColors.light.primary, 0.1)
+        primaryLight: lighten(BaseColors.light.primary, 10)
     } as const,
     dark: {
-        primaryLight: lighten(BaseColors.dark.primary, 0.1)
+        primaryLight: lighten(BaseColors.dark.primary, 10)
     } as const
 } as const;
 
@@ -310,9 +309,10 @@ const primaryColor = '#ff0000';
 
 const darkerColor = darken(primaryColor, 20);
 const lighterColor = lighten(primaryColor, 20);
-const translucentColor = translucify(primaryColor, 50);
+const translucentColor = translucify(primaryColor, 0.5);
 ```
-These methods are mostly used for theme generation. They create derived colors from your base colors. The `darken` and `lighten` functions take a color and a percentage as arguments. They return a darker or lighter shade of the color. The `translucify` function also takes a color and a percentage as arguments. It returns a translucent version of the color. </br>
+These methods are mostly used for theme generation. They create derived colors from your base colors. The `darken` and `lighten` functions take a color and a percentage (0 to 100) as arguments. They return a darker or lighter shade of the color: at 100 `darken` reaches black and `lighten` reaches white. The `translucify` function takes a color and an alpha value (0 to 1) as arguments. It returns the color with this opacity (`translucify(primaryColor, 0.2)` is 20% opaque). </br>
+All three return CSS relative colors (`oklch(from ...)` and `hsl(from ...)`), which the browser calculates. They work with hex colors and with CSS variables like the theme colors, and need a browser with relative color support (Chrome and Edge 119, Firefox 128, Safari 18). </br>
 More on that in the [Utilities](#utilities) section.
 
 ### Using Theme Colors in Components
@@ -387,6 +387,46 @@ With the data-nfq-theme attribute you can force a theme on a html component and 
 
 ---
 
+### Cypress assertions
+
+```typescript
+// cypress/support/component.ts
+import '@nfq/colors/cypress';
+```
+
+```typescript
+// cypress/support/index.d.ts
+import type {ColorChainers} from '@nfq/colors/cypress';
+
+declare global {
+    namespace Cypress {
+        interface Chainer<Subject> extends ColorChainers<Subject> {}
+    }
+}
+```
+
+The package registers four Chai assertions for color checks in Cypress tests. All of them read any CSS color format the browser understands, including the `oklch(...)` values the browser reports for colors from `darken`, `lighten` and `translucify`. Colors are compared as the sRGB channels the browser paints, and each channel may differ by 1.
+
+| Assertion | Argument | Passes when |
+| --------- | -------- | ----------- |
+| `be.dark` | | the color's luma is below 131 (of 255) |
+| `be.darker` | the other color | the color's luma is lower than the other color's |
+| `be.colored` | the expected color, `var(--name)` allowed | both colors paint the same |
+| `be.gradient` | the expected stop colors in order, `var(--name)` allowed | the first gradient has exactly these stop colors |
+
+```typescript
+cy.getCy('Button').should('have.css', 'background-color').and('be.colored', 'var(--primary)');
+cy.getCy('Button').should('have.css', 'background-color').and('be.darker', '#3366cc');
+cy.getCy('Hero').should('have.css', 'background-image').and('be.gradient', ['var(--start)', 'var(--end)']);
+expect('rgb(20, 20, 20)').to.be.dark;
+```
+
+`var(--name)` is resolved on the page's `<body>`, so the variable has to be defined there or on `:root` (where the generated themes put it). A color stop with two positions (`red 10% 20%`) counts as two stops, as the browser reports it.
+
+<p align="right">(<a href="#top">back to top</a>)</p>
+
+---
+
 ## Props/Params
 
 ### Color Component
@@ -401,21 +441,21 @@ With the data-nfq-theme attribute you can force a theme on a html component and 
 | Param   | type                   | required           | Description                           |
 | ------ | ----------------------- | :----------------: | ------------------------------------- |
 | color  | [BaseColor](#basecolor) | :white_check_mark: | The color that should be made lighter |
-| amount | number                  | :white_check_mark: | The amount of lightening in percent   |
+| percentage | number              | :white_check_mark: | The amount of lightening in percent, from 0 (unchanged) to 100 (white) |
 
 ### darken
 
 | Param   | type                   | required           | Description                          |
 | ------ | ----------------------- | :----------------: | ------------------------------------ |
 | color  | [BaseColor](#basecolor) | :white_check_mark: | The color that should be made darker |
-| amount | number                  | :white_check_mark: | The amount of darkening in percent   |
+| percentage | number              | :white_check_mark: | The amount of darkening in percent, from 0 (unchanged) to 100 (black) |
 
 ### translucify
 
-| Param   | type                   | required           | Description                                             |
-| ------ | ----------------------- | :----------------: | ------------------------------------------------------- |
-| color  | [BaseColor](#basecolor) | :white_check_mark: | The color that should be made more translucent          |
-| amount | number                  | :white_check_mark: | The amount of opacity in percent that should be removed |
+| Param   | type                   | required           | Description                                                                         |
+| ------ | ----------------------- | :----------------: | ----------------------------------------------------------------------------------- |
+| color  | [BaseColor](#basecolor) | :white_check_mark: | The color that should be made more translucent                                      |
+| alpha  | number                  | :white_check_mark: | The opacity of the result, from 0 (transparent) to 1 (opaque)                       |
 
 ### generateThemes
 
@@ -471,7 +511,7 @@ const DemoComponent = styled.div`
 ```
 
 The `lighten` function is a utility that lightens a given color by a specified percentage.  </br>
-It utilizes the CSS `color-mix` function to mix the provided color with white, achieving the desired lightening effect. </br>
+It returns a CSS relative color in the OKLCH color space (`oklch(from <color> calc(l + (1 - l) * p / 100) calc(c * (1 - p / 100)) h)`): the lightness moves the given percentage of the way to white and the chroma is reduced by the same percentage, while the hue stays the same. Every hue gets lighter by the same visible amount, and 100 is white. </br>
 This function is especially beneficial for generating hover or active states for UI elements, ensuring consistent color manipulation across the application.
 
 ### darken utility
@@ -483,19 +523,19 @@ const DemoComponent = styled.div`
 ```
 
 The `darken` function is a utility that darkens a given color by a specified percentage.  </br>
-It leverages the CSS `color-mix` function to mix the provided color with black, achieving the desired darkening effect. </br>
+It returns a CSS relative color in the OKLCH color space (`oklch(from <color> calc(l * (1 - p / 100)) calc(c * (1 - p / 100)) h)`): lightness and chroma are both reduced by the given percentage, while the hue stays the same. Every hue gets darker by the same visible amount, and 100 is black. </br>
 This function is particularly useful for generating hover or active states for UI elements, ensuring consistent color manipulation across the application.
 
 ### translucify utility
 
 ```typescript
 const DemoComponent = styled.div`
-    background: ${({theme}) => translucify(theme.colors.header, 50)};
+    background: ${({theme}) => translucify(theme.colors.header, 0.5)};
 `;
 ```
 
-The `translucify` function is a utility designed to make a given color translucent by blending it with transparency.  </br>
-By leveraging the CSS `color-mix` function, it combines the provided color with a transparent color, resulting in a translucent version of the original color. </br>
+The `translucify` function is a utility designed to make a given color translucent.  </br>
+It returns a CSS relative color that keeps the color's channels and sets its alpha (`hsl(from <color> h s l / <alpha>)`): 0 is fully transparent, 1 is fully opaque. An alpha the color already has is replaced, not multiplied. </br>
 This function is particularly useful for creating semi-transparent overlays, backgrounds, or other UI elements that require a touch of transparency.
 
 ---
@@ -510,7 +550,7 @@ The Base of your theme. You can define the colors for each theme you want to use
 
 ### derivedColors
 
-The Derived colors of your theme. You can define the colors for each theme you want to use. The theme names are the property names of the object. The colors are the property values of the theme objects. You can define as many themes as you like. The DerivedColors, as the name suggests, are for colors that are derived from the BaseColors through the darken, lighten and tranmslucify utilities. The baseColors and derivedColors are merged to one object for the themes.
+The Derived colors of your theme. You can define the colors for each theme you want to use. The theme names are the property names of the object. The colors are the property values of the theme objects. You can define as many themes as you like. The DerivedColors, as the name suggests, are for colors that are derived from the BaseColors through the darken, lighten and translucify utilities. The baseColors and derivedColors are merged to one object for the themes.
 
 ### shadows
 
