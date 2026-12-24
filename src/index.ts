@@ -7,7 +7,15 @@ export {Color} from './components/Color';
 export {useThemeColors} from './hooks/useThemeColors';
 export {darken, lighten, translucify} from './colorManip';
 export {convertToThemeVars, generateThemeCss} from './themeColorHelpers';
-export type {GetThemeType, MapToCssVars, NoThemeConfig, GenerateThemesProps, ThemeConfig, ThemeList, ThemeUnion} from './types/helperTypes';
+export type {
+    GetThemeType,
+    MapToCssVars,
+    NoThemeConfig,
+    GenerateThemesProps,
+    ThemeConfig,
+    ThemeList,
+    ThemeUnion
+} from './types/helperTypes';
 export type {ThemeColor} from './components/Color';
 
 /**
@@ -74,17 +82,17 @@ export const generateThemes = <T extends ThemeUnion, D extends ThemeUnion, S ext
     prefersDarkTheme = undefined,
     shadows
 }: GenerateThemesProps<T, D, S>) => ({
-        globalCss: generateThemeCss(
-            baseColors,
-            derivedColors,
-            shadows,
-            defaultTheme,
-            prefersDarkTheme,
-            highContrastTheme,
-            lowContrastTheme,
-            customContrastTheme
-        ),
-        shadows: convertToThemeVars(shadows),
-        themeColors: convertToThemeVars(baseColors, derivedColors),
-        themes: defaultTheme
-    });
+    globalCss: generateThemeCss(
+        baseColors,
+        derivedColors,
+        shadows,
+        defaultTheme,
+        prefersDarkTheme,
+        highContrastTheme,
+        lowContrastTheme,
+        customContrastTheme
+    ),
+    shadows: convertToThemeVars(shadows),
+    themeColors: convertToThemeVars(baseColors, derivedColors),
+    themes: defaultTheme
+});

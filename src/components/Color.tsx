@@ -7,9 +7,9 @@ type ThemeBaseColors = NFQColors['themeBaseColors'][keyof NFQColors['themeBaseCo
 type ThemeFullColors = NFQColors['themeFullColors'][keyof NFQColors['themeFullColors']];
 
 export type ThemeColor = ReturnType<typeof darken<ThemeBaseColors>>
-| ReturnType<typeof lighten<ThemeBaseColors>>
-| ReturnType<typeof translucify<ThemeBaseColors>>
-| ThemeFullColors;
+    | ReturnType<typeof lighten<ThemeBaseColors>>
+    | ReturnType<typeof translucify<ThemeBaseColors>>
+    | ThemeFullColors;
 
 export interface ColorProps {
     /**
