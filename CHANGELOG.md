@@ -2,6 +2,22 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [4.0.1](https://github.com/nfqde/nfq-colors/compare/v3.1.4...v4.0.1) (2026-12-24)
+
+
+### ⚠ BREAKING CHANGES
+
+* **Colors:** darken, lighten and translucify return relative colors instead of color-mix(), so derived colors render differently and need a browser with relative color support (Chrome/Edge 119, Firefox 128, Safari 18). translucify takes an alpha from 0 to 1 instead of a percentage: translucify(color, 50) becomes translucify(color, 0.5).
+
+### Features
+
+* **Colors:** darken and lighten in oklch, translucify takes an alpha ([#37](https://github.com/nfqde/nfq-colors/issues/37)) ([e32216c](https://github.com/nfqde/nfq-colors/commit/e32216c134fa80ed1a5e35ca0381cd55ff5bbe06))
+
+
+### Bug Fixes
+
+* **Cypress:** read any css color format in the color assertions ([#38](https://github.com/nfqde/nfq-colors/issues/38)) ([34cdf9b](https://github.com/nfqde/nfq-colors/commit/34cdf9b362caadd76a82866c1470aef1fcf4aede))
+
 ### [3.1.4](https://github.com/nfqde/nfq-colors/compare/v3.1.3...v3.1.4) (2026-05-20)
 
 
