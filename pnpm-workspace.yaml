@@ -1,0 +1,8 @@
+allowBuilds:
+  core-js: false
+  cypress: false
+  esbuild: false
+  yarn: false
+minimumReleaseAgeExclude:
+  - '@cypress/code-coverage@4.1.4'
+  - '@nfq/eslint-config@4.2.1'
