@@ -1,5 +1,4 @@
 /* eslint-disable complexity */
-/* eslint-disable security/detect-object-injection */
 import {css} from '@emotion/react';
 
 import {generateCssVariables, generateThemeCssSelector} from './utils';
@@ -60,8 +59,8 @@ export const convertToThemeVars = <T extends ThemeUnion, D extends ThemeUnion>(
 
     return Object.entries(ColorsToMap).reduce((acc, [key]) => {
         acc[key as keyof typeof ColorsToMap] = `var(--${key})` as const;
+
         return acc;
-    // eslint-disable-next-line @typescript-eslint/prefer-reduce-type-parameter
     }, {} as GetThemeType<T> & GetThemeType<D>);
 };
 
@@ -103,7 +102,6 @@ export const convertToThemeVars = <T extends ThemeUnion, D extends ThemeUnion>(
  * const css = generateThemeCss(colors, derivedColors, shadows, 'light', 'dark');
  * ```
  */
-// eslint-disable-next-line max-lines-per-function
 export const generateThemeCss = <T extends ThemeUnion, D extends ThemeUnion, S extends ThemeUnion>(
     baseColors: T,
     derivedColors: D,
@@ -161,7 +159,7 @@ export const generateThemeCss = <T extends ThemeUnion, D extends ThemeUnion, S e
         darkCss = css`
             @media (prefers-color-scheme: dark) {
                 :root {
-                    ${generateCssVariables(darkThemeColors as NoThemeConfig)}
+                    ${generateCssVariables(darkThemeColors)}
                 }
             }
         `;
@@ -177,7 +175,7 @@ export const generateThemeCss = <T extends ThemeUnion, D extends ThemeUnion, S e
         moreContrast = css`
             @media (prefers-contrast: more) {
                 :root:root {
-                    ${generateCssVariables(highContrastColors as NoThemeConfig)}
+                    ${generateCssVariables(highContrastColors)}
                 }
             }
         `;
@@ -193,7 +191,7 @@ export const generateThemeCss = <T extends ThemeUnion, D extends ThemeUnion, S e
         lessContrast = css`
             @media (prefers-contrast: more) {
                 :root:root {
-                    ${generateCssVariables(highContrastColors as NoThemeConfig)}
+                    ${generateCssVariables(highContrastColors)}
                 }
             }
         `;
@@ -209,7 +207,7 @@ export const generateThemeCss = <T extends ThemeUnion, D extends ThemeUnion, S e
         customContrast = css`
             @media (prefers-contrast: more) {
                 :root:root {
-                    ${generateCssVariables(highContrastColors as NoThemeConfig)}
+                    ${generateCssVariables(highContrastColors)}
                 }
             }
         `;
