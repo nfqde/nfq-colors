@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [4.0.2](https://github.com/nfqde/nfq-colors/compare/v4.0.1...v4.0.2) (2026-12-25)
+
+
+### Bug Fixes
+
+* **Packages:** update packages ([#43](https://github.com/nfqde/nfq-colors/issues/43)) ([8a2713c](https://github.com/nfqde/nfq-colors/commit/8a2713c64c9bfcb5db13225fecd707a94ae936b0))
+
 ### [4.0.1](https://github.com/nfqde/nfq-colors/compare/v3.1.4...v4.0.1) (2026-12-24)
 
 
